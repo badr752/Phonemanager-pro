@@ -15,7 +15,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: 21
       - name: Install & Build Web App
         env:
           VITE_SUPABASE_URL: https://vrvltinztjylyesgqtsg.supabase.co
