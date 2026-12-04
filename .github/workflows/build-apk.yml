@@ -1,0 +1,41 @@
+name: Build Android APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Install & Build Web App
+        env:
+          VITE_SUPABASE_URL: https://vrvltinztjylyesgqtsg.supabase.co
+          VITE_SUPABASE_ANON_KEY: sb_publishable_wZEae_Vr6jhyPC6_c2VnFA_4PkOp1rB
+        run: |
+          npm install
+          npm run build
+      - name: Add Capacitor Android & Camera Permission
+        run: |
+          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npx cap add android
+          sed -i 's|<application|<uses-permission android:name="android.permission.CAMERA" />\n    <application|' android/app/src/main/AndroidManifest.xml
+          npx cap sync android
+      - name: Build Debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MyPhone-OuedAmlile-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
